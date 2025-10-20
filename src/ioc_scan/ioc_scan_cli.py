@@ -33,35 +33,26 @@ from . import ioc_scanner
 
 def main():
     """Set up logging and call the ioc-scanner."""
+    # Parse command line arguments
     args = docopt.docopt(__doc__, version=__version__)
+    
     # Set up logging
-    log_level = args["--log-level"]
-    try:
-        logging.basicConfig(
-            format="%(asctime)-15s %(levelname)s %(message)s", level=log_level.upper()
-        )
-    except ValueError:
-        logging.critical(
-            f'"{log_level}" is not a valid logging level.  Possible values '
-            "are debug, info, warning, and error."
-        )
-        return 1
-
-    # see if the user is providing any external hash blob data
-    hashblob = None
-    if args["--stdin"] is True:
-        logging.debug("Reading hashes from stdin")
-        hashblob = sys.stdin.read()
-    elif args["--file"] is not None:
-        logging.debug(f"Reading hashes from {args['--file']}")
-        with open(args["--file"]) as f:
-            hashblob = f.read()
-
-    exit_code = ioc_scanner.main(hashblob, args["--target"])
-
-    # Stop logging and clean up
-    logging.shutdown()
-    return exit_code
+    log_level = args['--log-level'].upper()
+    logging.basicConfig(level=getattr(logging, log_level))
+    
+    # Determine input source
+    if args['--stdin']:
+        hash_source = sys.stdin
+    elif args['--file']:
+        hash_source = args['--file']
+    else:
+        hash_source = None
+    
+    # Get target directory
+    target_root = args['--target']
+    
+    # Call the ioc scanner
+    return ioc_scanner.scan(hash_source, target_root)
 
 
 if __name__ == "__main__":
