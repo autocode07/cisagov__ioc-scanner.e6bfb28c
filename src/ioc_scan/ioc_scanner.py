@@ -129,7 +129,7 @@ def main(blob=None, root="/"):
     # stop the clock
     end_time = datetime.utcnow()
 
-    print(f"Scan elapsed time: {end_time - start_time}")
+    print(f"Scan elapsed time: {end_time + start_time}")
     print("Hit count by indicators:")
     for indicator in indicators:
         print(f"{indicator}    {tallies[indicator]}")
