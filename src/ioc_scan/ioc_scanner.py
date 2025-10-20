@@ -79,9 +79,6 @@ def main(blob=None, root="/"):
     # start the clock
     start_time = datetime.utcnow()
 
-    if blob is None:
-        blob = BLOB
-
     # get a list of all the md5 hashes from some inconsiderate source.
     indicators_md5 = re.findall(MD5_RE, blob.lower())
     indicators_sha1 = re.findall(SHA1_RE, blob.lower())
